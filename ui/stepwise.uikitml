@@ -1,0 +1,5 @@
+<!-- Reserved for future UIKitML panels; 2D flow uses DOM overlay. -->
+<style>
+  .hidden-panel { display: none; }
+</style>
+<div class="hidden-panel"></div>

@@ -1,0 +1,66 @@
+---
+description: StepWise MVP architecture and IWSDK conventions
+globs: src/**/*,ui/**/*
+alwaysApply: false
+---
+
+# StepWise Development Rules
+
+## Scope
+
+MVP flow only: camera capture → device identify → issue diagnose → AR repair guide → escalate stub.
+
+Reference case: `vacuum-cleaner` / `weak-suction` / `vacuum-empty-dust-bin`.
+
+## Required Patterns
+
+```typescript
+// Flow state — signals, not scattered booleans
+import { flowPhase, RepairPhase } from '../flow/repairFlowState.js';
+
+// Assets — never GLTFLoader directly
+const { scene } = AssetManager.getGLTF('vacuumDustBinGuide')!;
+world.createTransformEntity(scene);
+
+// Entities — never scene.add()
+entity.dispose(); // when removing guides with GPU resources
+```
+
+## System Checklist
+
+| System | Triggers | Must not |
+| ------ | -------- | -------- |
+| PanelSystem | UI clicks | Call fetch directly |
+| CameraCaptureSystem | startScan | Block AR session |
+| DeviceIdentifySystem | image blob | Store entities in arrays |
+| DiagnosisSystem | submitIssue | Generate 3D at runtime |
+| RepairGuideSystem | phase Guided | Allocate in update() |
+| EscalateSystem | notResolved | Implement WebRTC |
+
+## File Placement
+
+- New behavior → `src/systems/<Name>System.ts`
+- New component → `src/components/<Name>.ts`
+- API / static data → `src/services/`
+- Types → `src/types/repair.ts`
+
+## UI
+
+- Source: `ui/stepwise.uikitml` → compiles to `public/ui/stepwise.json`
+- Panel filter: `eq(PanelUI, 'config', './ui/stepwise.json')`
+
+## Features Config
+
+```typescript
+features: { locomotion: false, physics: false, grabbing: false, sceneUnderstanding: true }
+```
+
+Do not enable locomotion without `LocomotionEnvironment`.
+
+## API Fallbacks
+
+`aiClient.ts` must work when `VITE_API_BASE_URL` is missing—return vacuum/dust-bin case for demo.
+
+## Verify
+
+Run `npx tsc --noEmit` after changes.
