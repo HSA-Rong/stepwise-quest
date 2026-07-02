@@ -91,13 +91,23 @@ export function showIssueInput(
     input.focus();
   };
 
-  const onVoice = (e: Event) => {
+  let lastVoiceTapMs = 0;
+
+  const onVoiceTap = (e: Event) => {
     e.preventDefault();
+    const now = Date.now();
+    if (now - lastVoiceTapMs < 350) return;
+    lastVoiceTapMs = now;
+
     voiceError.hidden = true;
     error.hidden = true;
 
     if (voiceInputClient.isListening()) {
       voiceInputClient.stopListening();
+      if (voiceInputClient.providerNeedsManualStop()) {
+        voiceState = "processing";
+        updateVoiceUi();
+      }
       return;
     }
 
@@ -146,14 +156,16 @@ export function showIssueInput(
   };
 
   demoBtn.addEventListener("click", onDemo);
-  voiceBtn.addEventListener("click", onVoice);
+  voiceBtn.addEventListener("click", onVoiceTap);
+  voiceBtn.addEventListener("pointerup", onVoiceTap);
   submitBtn.addEventListener("click", onSubmit);
   input.addEventListener("input", onInput);
 
   return () => {
     voiceInputClient.abort();
     demoBtn.removeEventListener("click", onDemo);
-    voiceBtn.removeEventListener("click", onVoice);
+    voiceBtn.removeEventListener("click", onVoiceTap);
+    voiceBtn.removeEventListener("pointerup", onVoiceTap);
     submitBtn.removeEventListener("click", onSubmit);
     input.removeEventListener("input", onInput);
   };

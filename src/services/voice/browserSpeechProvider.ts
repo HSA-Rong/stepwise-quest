@@ -35,6 +35,7 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 
 let activeRecognition: SpeechRecognitionLike | null = null;
 let deliveredFinal = false;
+let failedWithError = false;
 
 function readTranscript(event: SpeechRecognitionEventLike): {
   interim: string;
@@ -75,9 +76,11 @@ export const browserSpeechProvider: VoiceInputProvider = {
     recognition.lang = "en-US";
 
     deliveredFinal = false;
+    failedWithError = false;
     let lastHeard = "";
 
     recognition.onresult = (event) => {
+      if (failedWithError) return;
       const { interim, final } = readTranscript(event);
       lastHeard = final || interim;
       if (lastHeard) {
@@ -93,6 +96,7 @@ export const browserSpeechProvider: VoiceInputProvider = {
     recognition.onerror = (event) => {
       const code = (event as Event & { error?: string }).error ?? "unknown";
       if (code === "aborted") return;
+      failedWithError = true;
       callbacks.onStateChange?.("idle");
       const retryable = code === "network" || code === "service-not-allowed";
       callbacks.onError(
@@ -106,7 +110,8 @@ export const browserSpeechProvider: VoiceInputProvider = {
 
     recognition.onend = () => {
       activeRecognition = null;
-      if (!deliveredFinal && lastHeard.trim()) {
+      if (failedWithError || deliveredFinal) return;
+      if (lastHeard.trim()) {
         deliveredFinal = true;
         callbacks.onFinal(lastHeard.trim());
       }
@@ -123,6 +128,7 @@ export const browserSpeechProvider: VoiceInputProvider = {
   },
 
   abort(): void {
+    failedWithError = true;
     activeRecognition?.abort();
     activeRecognition = null;
     deliveredFinal = false;

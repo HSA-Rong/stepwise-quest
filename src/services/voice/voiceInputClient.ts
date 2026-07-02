@@ -14,11 +14,11 @@ function buildProviderChain(): VoiceInputProvider[] {
   const chain: VoiceInputProvider[] = [];
   const onQuest = isLikelyQuestBrowser();
 
-  if (browserSpeechProvider.isSupported() && !onQuest) {
-    chain.push(browserSpeechProvider);
-  }
-  if (serverSpeechProvider.isSupported()) {
-    chain.push(serverSpeechProvider);
+  if (onQuest) {
+    if (serverSpeechProvider.isSupported()) chain.push(serverSpeechProvider);
+  } else {
+    if (browserSpeechProvider.isSupported()) chain.push(browserSpeechProvider);
+    if (serverSpeechProvider.isSupported()) chain.push(serverSpeechProvider);
   }
   chain.push(mockSpeechProvider);
   return chain;
@@ -47,6 +47,13 @@ export class VoiceInputClient {
     await this.tryProvider(chain, 0, callbacks);
   }
 
+  private abortCurrentProvider(): void {
+    this.provider?.abort();
+    this.provider = null;
+    this.listening = false;
+    this.needsStop = false;
+  }
+
   private async tryProvider(
     chain: VoiceInputProvider[],
     index: number,
@@ -63,6 +70,8 @@ export class VoiceInputClient {
       return;
     }
 
+    this.abortCurrentProvider();
+
     try {
       this.provider = provider;
       this.listening = true;
@@ -72,31 +81,33 @@ export class VoiceInputClient {
         onPartial: callbacks.onPartial,
         onFinal: (text) => {
           this.listening = false;
+          this.provider = null;
           callbacks.onFinal(text);
         },
         onError: (message) => {
-          this.listening = false;
-          this.provider = null;
-
-          if (provider.id !== "mock" && index + 1 < chain.length) {
+          const canFallback = provider.id !== "mock" && index + 1 < chain.length;
+          if (canFallback) {
             console.warn(`Voice provider ${provider.id} failed:`, message);
+            this.abortCurrentProvider();
             void this.tryProvider(chain, index + 1, callbacks);
             return;
           }
-
+          this.abortCurrentProvider();
           callbacks.onError(message);
         },
         onStateChange: (state: VoiceListenState) => {
           if (state === "idle" && provider.id !== "server-transcribe") {
             this.listening = false;
           }
+          if (state === "listening") {
+            this.listening = true;
+          }
           callbacks.onStateChange?.(state);
         },
       });
     } catch (err) {
-      this.listening = false;
-      this.provider = null;
       console.warn(`Voice provider ${provider.id} threw:`, err);
+      this.abortCurrentProvider();
       await this.tryProvider(chain, index + 1, callbacks);
     }
   }
@@ -110,9 +121,7 @@ export class VoiceInputClient {
   }
 
   abort(): void {
-    this.provider?.abort();
-    this.provider = null;
-    this.listening = false;
+    this.abortCurrentProvider();
   }
 }
 

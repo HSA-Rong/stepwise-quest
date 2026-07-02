@@ -9,8 +9,16 @@ import {
   showPartAnimation,
   hidePartAnimation,
 } from "../ar/animation.js";
+import { StepwisePanelSystem } from "../systems/StepwisePanelSystem.js";
 
-export async function setupWorld(): Promise<void> {
+export interface SetupWorldOptions {
+  /** When true, registers the UIKitML spatial panel flow instead of the HTML overlay flow. */
+  uikitFlow?: boolean;
+}
+
+export async function setupWorld(
+  options: SetupWorldOptions = {},
+): Promise<void> {
   const container = document.getElementById(
     "scene-container",
   ) as HTMLDivElement;
@@ -46,6 +54,10 @@ export async function setupWorld(): Promise<void> {
   const { camera, scene } = world;
   setARContext(world, scene, camera);
 
+  if (options.uikitFlow) {
+    world.registerSystem(StepwisePanelSystem);
+  }
+
   window.addEventListener("stepwise:show-labels", () => showPartLabels());
   window.addEventListener("stepwise:hide-labels", () => hidePartLabels());
   window.addEventListener("stepwise:show-animation", (e) => {
@@ -66,13 +78,13 @@ export async function setupWorld(): Promise<void> {
     if (overlay) {
       overlay.style.display = inXR ? "block" : "block";
     }
-    makeCanvasTransparent();
+    makeCanvasTransparent(options.uikitFlow);
   });
 
-  makeCanvasTransparent();
+  makeCanvasTransparent(options.uikitFlow);
 }
 
-function makeCanvasTransparent(): void {
+function makeCanvasTransparent(uikitFlow?: boolean): void {
   const canvas = document.querySelector("canvas") as HTMLCanvasElement | null;
   if (!canvas) return;
   Object.assign(canvas.style, {
@@ -80,7 +92,12 @@ function makeCanvasTransparent(): void {
     top: "0",
     left: "0",
     zIndex: "1",
-    pointerEvents: "none",
+    // The HTML flow's DOM overlay sits above this canvas and owns pointer
+    // input, so the canvas stays click-through. The UIKitML flow renders
+    // its buttons as meshes on this canvas (via IWSDK's canvas-pointer
+    // system, which listens directly on the canvas element), so it must
+    // remain interactive there or no panel button can ever be clicked.
+    pointerEvents: uikitFlow ? "auto" : "none",
     background: "transparent",
   });
 }

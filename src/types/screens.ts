@@ -23,3 +23,9 @@ export type ScreenShowFn = (
   goto: GotoFn,
   params?: ScreenParams,
 ) => ScreenCleanup;
+
+export type ScreenMountFn = (
+  doc: import("@iwsdk/core").UIKitDocument,
+  goto: GotoFn,
+  params?: ScreenParams,
+) => ScreenCleanup;

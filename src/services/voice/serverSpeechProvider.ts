@@ -1,6 +1,8 @@
 import type { VoiceInputProvider, VoiceListenCallbacks } from "./types.js";
 import { transcribeAudioBlob } from "./transcribeApi.js";
 
+const RECORDER_TIMESLICE_MS = 250;
+
 function pickRecorderMimeType(): string | undefined {
   const candidates = [
     "audio/webm;codecs=opus",
@@ -16,6 +18,7 @@ function pickRecorderMimeType(): string | undefined {
 
 let mediaStream: MediaStream | null = null;
 let mediaRecorder: MediaRecorder | null = null;
+let recordedMimeType = "audio/webm";
 let chunks: Blob[] = [];
 let abortController: AbortController | null = null;
 
@@ -52,6 +55,7 @@ export const serverSpeechProvider: VoiceInputProvider = {
     mediaRecorder = mimeType
       ? new MediaRecorder(mediaStream, { mimeType })
       : new MediaRecorder(mediaStream);
+    recordedMimeType = mediaRecorder.mimeType || mimeType || "audio/webm";
 
     mediaRecorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
@@ -67,12 +71,13 @@ export const serverSpeechProvider: VoiceInputProvider = {
       void uploadRecording(callbacks);
     };
 
-    mediaRecorder.start();
+    mediaRecorder.start(RECORDER_TIMESLICE_MS);
     callbacks.onStateChange?.("listening");
   },
 
   stopListening(): void {
     if (mediaRecorder?.state === "recording") {
+      mediaRecorder.requestData();
       mediaRecorder.stop();
     } else {
       cleanup();
@@ -89,13 +94,14 @@ export const serverSpeechProvider: VoiceInputProvider = {
 };
 
 async function uploadRecording(callbacks: VoiceListenCallbacks): Promise<void> {
-  const mimeType = mediaRecorder?.mimeType || chunks[0]?.type || "audio/webm";
+  const mimeType =
+    recordedMimeType || mediaRecorder?.mimeType || chunks[0]?.type || "audio/webm";
   const blob = new Blob(chunks, { type: mimeType });
   cleanup();
 
   if (!blob.size) {
     callbacks.onStateChange?.("idle");
-    callbacks.onError("No audio captured. Try again.");
+    callbacks.onError("No audio captured. Tap Voice, speak, then tap Stop.");
     return;
   }
 
