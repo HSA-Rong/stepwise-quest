@@ -294,10 +294,27 @@ export const OVERLAY_STYLES = `
     outline: none;
   }
   .sw-issue__input::placeholder { color: rgba(255, 255, 255, 0.45); }
+  .sw-issue__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sw-issue__demo {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border-radius: 999px;
+    border: 1px dashed rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
   .sw-issue__voice {
     display: block;
     width: 100%;
-    margin-bottom: 16px;
     padding: 12px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.4);
@@ -306,6 +323,31 @@ export const OVERLAY_STYLES = `
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .sw-issue__voice--listening {
+    background: rgba(126, 27, 59, 0.65);
+    box-shadow: 0 0 0 2px rgba(255, 120, 160, 0.45);
+  }
+  .sw-issue__voice--processing {
+    opacity: 0.75;
+    cursor: wait;
+  }
+  .sw-issue__voice:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+  .sw-issue__voice-status {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.75);
+    text-align: center;
+  }
+  .sw-issue__voice-error {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #ffb4b4;
+    text-align: center;
   }
   .sw-issue__error {
     margin: 0 0 12px;

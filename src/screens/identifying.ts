@@ -27,13 +27,10 @@ export function showIdentifying(
         appState.captureImageBase64 = params.imageBase64;
       }
       appState.recognizedDevice = await identifyDevice(blob, controller.signal);
+      if (mounted) goto("deviceResult");
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
-      console.warn("Identify fallback:", err);
-      const { MOCK_DEVICE } = await import("../services/aiClient.js");
-      appState.recognizedDevice = { ...MOCK_DEVICE };
     }
-    if (mounted) goto("deviceResult");
   })();
 
   return () => {

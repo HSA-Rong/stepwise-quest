@@ -73,7 +73,16 @@ Type-check before testing:
 npx tsc --noEmit
 ```
 
-Copy `.env.example` to `.env.local` and set backend URLs when the API is available.
+Create `.env` in the project root when using Gemini (see [docs/API.md](./docs/API.md)). Without it, the app runs in mock mode.
+
+**Use Gemini (frontend + backend together):**
+
+```bash
+npm run dev:all
+npm run ai:check   # should show "llmConfigured": true
+```
+
+If you only run `npm run dev`, the frontend cannot reach `/api` and will **silently use mock data**. If port 3001 is occupied by an old server started before `.env` existed, restart it: `npm run ai:check` must report `llmConfigured: true`.
 
 ## Development Notes
 

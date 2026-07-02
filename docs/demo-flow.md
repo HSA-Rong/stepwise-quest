@@ -46,7 +46,9 @@ flowchart LR
 ### 5. Issue input
 
 - Shows confirmed device category + model at top.
-- “What issue are you experiencing?” + text field + voice placeholder.
+- “What issue are you experiencing?” + text field + **Use demo text** + **Voice input**
+- **Use demo text** → fills `"The suction has gotten really weak lately"`
+- **Voice input** → PC: Web Speech API; Quest: record → `/api/transcribe`
 - **Start Diagnosis** → diagnosis loading.
 
 ### 6. Diagnosis (~0.8s)

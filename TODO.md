@@ -9,7 +9,6 @@ MVP target: **Scan → Identify → Diagnose → Guide → Escalate** for vacuum
 - [ ] Add `src/flow/repairFlowState.ts` — phase signals and transition helpers
 - [ ] Add `src/services/repairCaseRegistry.ts` — `vacuum-empty-dust-bin` case
 - [ ] Add `src/services/aiClient.ts` — identify/diagnose with fallbacks
-- [ ] Add `.env.example` with `VITE_API_BASE_URL`
 
 ## UI (UIKitML)
 

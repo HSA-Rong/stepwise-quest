@@ -87,6 +87,16 @@ const DEVICE_RESULT_LAYOUT_CSS = `
     margin-bottom: 5px;
     line-height: 1.3;
   }
+  .sw-device-result-page .sw-device-result__reason {
+    font-size: clamp(9px, 2.2vw, 11px);
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 8px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   .sw-device-result-page .sw-device-result__model {
     font-size: clamp(13px, 3.4vw, 17px);
     font-weight: 700;
@@ -180,6 +190,7 @@ export function showDeviceResult(
   const photo = appState.captureImageBase64 ?? PLACEHOLDER_PHOTO;
   const category = escapeHtml(dev.category);
   const model = escapeHtml(deviceTitle(dev.brand, dev.model));
+  const reason = dev.reason ? escapeHtml(dev.reason) : "";
   const pct = formatConfidence(dev.confidence);
   const bgPhoto = appState.captureImageBase64
     ? `style="background-image:url('${appState.captureImageBase64}')"`
@@ -196,6 +207,7 @@ export function showDeviceResult(
         <div class="sw-device-result__body">
           <div class="sw-device-result__left">
             <div class="sw-device-result__category">${category}</div>
+            ${reason ? `<div class="sw-device-result__reason">${reason}</div>` : ""}
             <div class="sw-device-result__model">${model}</div>
             <div class="sw-device-result__confidence">
               <span>Confidence</span>

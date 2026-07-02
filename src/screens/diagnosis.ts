@@ -22,13 +22,13 @@ export function showDiagnosis(
   void (async () => {
     try {
       const device = appState.recognizedDevice ?? MOCK_DEVICE;
-      appState.diagnosis = await diagnoseIssue(
+      const diagnosis = await diagnoseIssue(
         device,
         issueText,
         controller.signal,
       );
-      appState.activeCase =
-        getRepairCase(appState.diagnosis.caseId) ?? null;
+      appState.diagnosis = diagnosis;
+      appState.activeCase = getRepairCase(diagnosis.caseId) ?? null;
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
       console.warn("Diagnosis fallback:", err);
