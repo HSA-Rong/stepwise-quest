@@ -1,4 +1,10 @@
-import { World, SessionMode, VisibilityState } from "@iwsdk/core";
+import {
+  CameraSource,
+  CameraUtils,
+  World,
+  SessionMode,
+  VisibilityState,
+} from "@iwsdk/core";
 import { assets } from "./assets.js";
 import { setARContext } from "../ar/context.js";
 import {
@@ -9,6 +15,7 @@ import {
   showPartAnimation,
   hidePartAnimation,
 } from "../ar/animation.js";
+import { PhotoCaptureSystem } from "../systems/PhotoCaptureSystem.js";
 import { StepwisePanelSystem } from "../systems/StepwisePanelSystem.js";
 
 export interface SetupWorldOptions {
@@ -43,6 +50,7 @@ export async function setupWorld(
       physics: false,
       sceneUnderstanding: true,
       environmentRaycast: true,
+      ...(options.uikitFlow ? { camera: true } : {}),
     },
     render: {
       camera: {
@@ -55,7 +63,22 @@ export async function setupWorld(
   setARContext(world, scene, camera);
 
   if (options.uikitFlow) {
-    world.registerSystem(StepwisePanelSystem);
+    void CameraUtils.getDevices().catch((err) => {
+      console.warn("Camera enumeration failed:", err);
+    });
+
+    const cameraEntity = world.createTransformEntity();
+    cameraEntity.addComponent(CameraSource, {
+      facing: "back",
+      width: 1280,
+      height: 720,
+      frameRate: 30,
+    });
+    world.globals.cameraEntity = cameraEntity;
+
+    world
+      .registerSystem(PhotoCaptureSystem)
+      .registerSystem(StepwisePanelSystem);
   }
 
   window.addEventListener("stepwise:show-labels", () => showPartLabels());

@@ -1,3 +1,4 @@
+import type { CaptureService } from "./captureService.js";
 import type { DeviceInfo, DiagnosisResult, RepairCase } from "../types/repair.js";
 
 export const appState = {
@@ -7,6 +8,10 @@ export const appState = {
   issueText: "",
   diagnosis: null as DiagnosisResult | null,
   activeCase: null as RepairCase | null,
+  /** True while the UIKit capture screen is mounted (?ui=uikitml). */
+  captureScreenActive: false,
+  /** Set by PhotoCaptureSystem when the UIKit flow is active. */
+  captureService: null as CaptureService | null,
 };
 
 export function stopCaptureStream(): void {

@@ -51,6 +51,8 @@ export class StepwisePanelSystem extends createSystem(buildScreenQueries()) {
   private goto: GotoFn = (screen, params) => {
     if (screen === this.currentScreen && !params) return;
     this.pendingParams = params;
+    // Invalidate in-flight mounts so a new navigation always wins.
+    this.mountGeneration++;
     this.panelEntity.setValue(PanelUI, "config", SCREEN_CONFIG[screen]);
     void this.waitForDocumentAndMount(screen);
   };
@@ -125,10 +127,6 @@ export class StepwisePanelSystem extends createSystem(buildScreenQueries()) {
   }
 
   private mountScreen(name: ScreenName, doc: UIKitDocument): void {
-    if (name === this.currentScreen && !this.pendingParams && this.currentCleanup) {
-      return;
-    }
-
     this.currentCleanup?.();
     this.currentCleanup = null;
 

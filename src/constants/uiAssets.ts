@@ -3,11 +3,11 @@ const UI = "./ui";
 
 export const UI_ASSETS = {
   // Welcome / scan
-  logo: `${UI}/sw_logo2.svg`,
-  addDevice: `${UI}/1_adddevice.png`,
-  addDeviceClicked: `${UI}/1_adddevice_clicked.png`,
-  scanGradient: `${UI}/2_scan.png`,
-  scanText: `${UI}/2_text_scan.png`,
+  logo: `${UI}/logo.svg`,
+  addDevice: `${UI}/s1_btn_adddevice_toClick.png`,
+  addDeviceClicked: `${UI}/s1_btn_adddevice_clicked.png`,
+  scanGradient: `${UI}/s2_scan_band.svg`,
+  scanText: `${UI}/s2_text_scan.png`,
 
   // Device result (detected)
   resultCardBg: `${UI}/3_background_result.svg`,
@@ -43,8 +43,8 @@ export const UI_ASSETS = {
 export type UiAssetKey = keyof typeof UI_ASSETS;
 
 export const SW_COLORS = {
-  maroon: "#7e1b3b",
-  maroonAlt: "#801b3d",
+  maroon: "#831B3D",
+  maroonAlt: "#7e1b3b",
   cream: "#f2f0eb",
   white: "#ffffff",
   black: "#000000",
